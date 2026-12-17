@@ -87,6 +87,7 @@ type
   MdSettings* = object
     langdir*:   MdDir
     pageWidth*: int
+    imagePath*: string
 
 type
   SimplePatternMeta = enum
@@ -544,6 +545,25 @@ func writeEscapedTex*(content; result: var string) =
     else:
       << ch
 
+func writeEscapedTexComment*(content; result: var string) =
+  for ch in content:
+    case ch
+    of '%':
+      << '\\'
+      << ch
+    else:
+      << ch
+
+func writeEscapedTexLink*(content; result: var string) =
+  for ch in content:
+    case ch
+    of '%':
+      << '\\'
+      << ch
+    else:
+      << ch
+
+
 func toTex*(n: MdNode, settings: MdSettings, result: var string) = 
   if n.spaceBefore: << ' '
 
@@ -577,6 +597,9 @@ func toTex*(n: MdNode, settings: MdSettings, result: var string) =
       of 3: "subsubsection"
       else: "par"
 
+    if n.priority == 1:
+      << "\\clearpage\n"
+
     << '\\'
     << tag
     << '{'
@@ -605,8 +628,8 @@ func toTex*(n: MdNode, settings: MdSettings, result: var string) =
       if settings.langdir == mddUndecided: ""
       elif n.dir != settings.langdir: 
         case n.dir
-        of   mddLtr:       "lr"
-        of   mddRtl:       "rl"
+        of   mddLtr:       "LR"
+        of   mddRtl:       "RL"
         of   mddUndecided: ""
       else:  ""
 
@@ -624,9 +647,11 @@ func toTex*(n: MdNode, settings: MdSettings, result: var string) =
   of mdsCode: 
     let s = settings.langdir == mddRtl
 
-    if s: << "\\ltr{"
+    << "\\LR{"
     << "\\texttt{"
-    writeEscapedTex n.content, result
+    << "\\detokenize{"
+    writeEscapedTexComment n.content, result
+    << "}"
     << '}'
     if s: << "}"
 
@@ -737,7 +762,7 @@ func toTex*(n: MdNode, settings: MdSettings, result: var string) =
       << formatFloat(size, precision=3)
       << "cm,"
     << "keepaspectratio]{"
-    << n.content[getWikiPathSlice n.content]
+    << (settings.imagePath & "/" & n.content[getWikiPathSlice n.content])
     << "}\n"
     << "\\caption{"
     for i, sub in n.children:
@@ -778,7 +803,7 @@ func toTex*(n: MdNode, settings: MdSettings, result: var string) =
 
   of mdsLink:
     << "\\href{"
-    << n.content
+    writeEscapedTexLink n.content, result
     << "}"
 
     if n.children.len > 0:

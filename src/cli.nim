@@ -48,13 +48,14 @@ proc convertFile(ipath, opath: string, settings: MdSettings, persian: bool) =
 
 
 when isMainModule:
-  if paramCount() >= 4:
+  if paramCount() >= 5:
     let
       dir   = paramStr 1
       pw    = paramStr 2
-      ipath = paramStr 3
-      opath = paramStr 4
-      extra = commandLineParams()[4..^1]
+      imgpath = paramStr 3
+      ipath = paramStr 4
+      opath = paramStr 5
+      extra = commandLineParams()[5..^1]
 
     var 
       feat_persian = false      
@@ -84,7 +85,7 @@ when isMainModule:
         of "nodir": mddUndecided
         else      : quit fmt"invalid '{dir}' direction, see help"
       
-      settings      = MdSettings(pagewidth: pagewidth, langdir: textdirection)
+      settings      = MdSettings(pagewidth: pagewidth, langdir: textdirection, imagePath: imgpath)
 
     if iext.toLowerAscii != ".md":
       quit fmt"invalid input file extension '{iext}', see help"
@@ -105,7 +106,7 @@ when isMainModule:
       v{version}
 
       USAGE:
-         app LANG_DIR PAGE_WIDTH path/to/file.md path/to/file.EXT ...FLAGS
+         app LANG_DIR PAGE_WIDTH path/to/image/dir path/to/file.md path/to/file.EXT ...FLAGS
 
       SURPRISE:
         you can use path/to/*.md to capture all .md files in the directory
