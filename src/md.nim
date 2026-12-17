@@ -759,6 +759,8 @@ func toTex*(n: MdNode, settings: MdSettings, result: var string) =
   of mdReserved:
     << "\\usepackage{float}      % for [H] placement specifier\n"
     << "\\usepackage{placeins}   % (optional) for \\FloatBarrier if [H] causes overflow\n"
+    << "\\usepackage{hyperref}   % for links"
+    << "\\hypersetup{colorlinks=true, linkcolor=blue, urlcolor=blue} % setup links"
 
   of mdbList:
     let tag = 
