@@ -12,8 +12,6 @@ proc pkgVersion(nimbleContent: string): string =
 
 const
   version      = pkgVersion slurp "../md.nimble"
-  persian_flag = "persian"
-
 
 proc convertFile(ipath, opath: string, settings: MdSettings, persian: bool) =
   echo fmt">> {ipath} -> {opath}"
@@ -32,9 +30,6 @@ proc convertFile(ipath, opath: string, settings: MdSettings, persian: bool) =
   
   parseMarkdown(content, md)
   md = attachNextCommentOfFigAsDesc md
-
-  if persian:
-    md = persianContVerbFixer md
 
   let
     result   =
@@ -55,20 +50,10 @@ when isMainModule:
       imgpath = paramStr 3
       ipath = paramStr 4
       opath = paramStr 5
-      extra = commandLineParams()[5..^1]
 
     var 
       feat_persian = false      
     
-
-    for flag in extra:
-      case flag
-      of persian_flag:
-        feat_persian = true
-      else:
-        quit fmt"invalid flag {flag}"
-      
-      echo fmt"++ '{flag}'"
 
     let
       (idir, iname, iext) = splitFile ipath
@@ -115,6 +100,4 @@ when isMainModule:
         LANG_DIR   `ltr` or `rtl` or `nodir`
         PAGE_WIDTH integer number. according to this parameter, the width of images are set
         EXT        `tex` or `json`
-        FLAGS
-          * {persian_flag}: fixes some common persian tokens
     """
